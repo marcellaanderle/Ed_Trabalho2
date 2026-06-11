@@ -1,0 +1,3 @@
+11111111111111;Industria Alfa;Brasilia;6133331111
+22222222222222;Industria Beta;Taguatinga;6133332222
+33333333333333;Industria Gama;Ceilandia;6133333333

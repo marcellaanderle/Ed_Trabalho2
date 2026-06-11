@@ -1,0 +1,987 @@
+#ifndef ESTRUTURAS_H
+#define ESTRUTURAS_H
+
+typedef struct Cadastro {
+    char CNPJ[15];
+    char RazaoSocial[50];
+    char Cidade[30];
+    char Fone[12];
+} TCadastro;
+
+typedef struct CadastroU {
+    char CNPJ[15];
+    char RazaoSocial[50];
+    char Cidade[30];
+    char Fone[12];
+    char Tipo;
+} TCadastroU;
+
+typedef struct NoI {
+    TCadastro *Dados;
+    struct NoI *Prox;
+} TNoI;
+
+typedef struct NoC {
+    TCadastro *Dados;
+    struct NoC *Ant;
+    struct NoC *Prox;
+} TNoC;
+
+typedef struct NoS {
+    TCadastro *Dados;
+    struct NoS *Ant;
+    struct NoS *Prox;
+} TNoS;
+
+typedef struct DescritorS {
+    TNoS *Inicio;
+    int Tamanho;
+    TNoS *Fim;
+} TDescritorS;
+
+typedef struct NoU {
+    TCadastroU *Dados;
+    struct NoU *Ant;
+    struct NoU *Prox;
+} TNoU;
+
+typedef struct DescritorU {
+    TNoU *Inicio;
+    int Tamanho;
+    TNoU *Fim;
+} TDescritorU;
+
+#endif#ifndef FUNCOES_H
+#define FUNCOES_H
+
+#include "estruturas.h"
+
+/* industria.c */
+
+void inserirIndustria(
+    TNoI **lista,
+    TCadastro cadastro
+);
+
+void relatorioIndustria(
+    TNoI *lista
+);
+
+void apagarIndustria(
+    TNoI **lista
+);
+
+/* comercio.c */
+
+void inserirComercio(
+    TNoC **inicio,
+    TNoC **fim,
+    TCadastro cadastro
+);
+
+void relatorioComercio(
+    TNoC *inicio
+);
+
+void relatorioComercioInvertido(
+    TNoC *fim
+);
+
+void apagarComercio(
+    TNoC **inicio,
+    TNoC **fim
+);
+
+/* servico.c */
+
+void inserirServico(
+    TDescritorS *lista,
+    TCadastro cadastro
+);
+
+void relatorioServico(
+    TDescritorS *lista
+);
+
+void relatorioServicoInvertido(
+    TDescritorS *lista
+);
+
+void apagarServico(
+    TDescritorS *lista
+);
+
+/* arquivos.c */
+
+void carregarIndustria(
+    TNoI **lista
+);
+
+void carregarComercio(
+    TNoC **inicio,
+    TNoC **fim
+);
+
+void carregarServico(
+    TDescritorS *lista
+);
+
+/* unificada.c */
+
+void inserirUnificada(
+    TDescritorU *lista,
+    TCadastroU cadastro
+);
+
+void gerarListaUnificada(
+    TNoI *industria,
+    TNoC *comercio,
+    TDescritorS *servico,
+    TDescritorU *unificada
+);
+
+void relatorioUnificada(
+    TDescritorU *lista
+);
+
+void relatorioUnificadaInvertida(
+    TDescritorU *lista
+);
+
+void apagarUnificada(
+    TDescritorU *lista
+);
+
+#endif#include <stdio.h>
+#include <stdlib.h>
+
+#include "includes/estruturas.h"
+#include "includes/funcoes.h"
+
+int main()
+{
+    TNoI *listaIndustria = NULL;
+
+    TNoC *inicioComercio = NULL;
+    TNoC *fimComercio = NULL;
+
+    TDescritorS listaServico;
+    TDescritorU listaUnificada;
+
+    int opcao;
+
+    /* Inicialização dos descritores */
+
+    listaServico.Inicio = NULL;
+    listaServico.Fim = NULL;
+    listaServico.Tamanho = 0;
+
+    listaUnificada.Inicio = NULL;
+    listaUnificada.Fim = NULL;
+    listaUnificada.Tamanho = 0;
+
+    do
+    {
+        printf("\n");
+        printf(" SECRETARIA DA FAZENDA DO DF\n");
+        printf("\n");
+        printf("1  - Carregar Dados de Entrada\n");
+        printf("2  - Gerar Lista Unificada\n");
+        printf("3  - Relatorio: Industrias\n");
+        printf("4  - Relatorio: Comercio\n");
+        printf("5  - Relatorio: Comercio Invertida\n");
+        printf("6  - Relatorio: Servicos\n");
+        printf("7  - Relatorio: Servicos Invertida\n");
+        printf("8  - Relatorio: Lista Unificada\n");
+        printf("9  - Relatorio: Lista Unificada Invertida\n");
+        printf("10 - Apagar Listas\n");
+        printf("0  - Sair\n");
+        printf("\n");
+
+        printf("Digite o numero da opção deseada: ");
+        scanf("%d", &opcao);
+
+        switch(opcao)
+        {
+            case 1:
+
+                /* Evita duplicação ao carregar novamente */
+
+                apagarIndustria(&listaIndustria);
+
+                apagarComercio(
+                    &inicioComercio,
+                    &fimComercio
+                );
+
+                apagarServico(
+                    &listaServico
+                );
+
+                apagarUnificada(
+                    &listaUnificada
+                );
+
+                carregarIndustria(
+                    &listaIndustria
+                );
+
+                carregarComercio(
+                    &inicioComercio,
+                    &fimComercio
+                );
+
+                carregarServico(
+                    &listaServico
+                );
+
+                break;
+
+            case 2:
+
+                if(listaIndustria == NULL &&
+                   inicioComercio == NULL &&
+                   listaServico.Inicio == NULL)
+                {
+                    printf("\nCarregue os dados primeiro!\n");
+                }
+                else
+                {
+                    apagarUnificada(
+                        &listaUnificada
+                    );
+
+                    gerarListaUnificada(
+                        listaIndustria,
+                        inicioComercio,
+                        &listaServico,
+                        &listaUnificada
+                    );
+                }
+
+                break;
+
+            case 3:
+
+                if(listaIndustria == NULL)
+                {
+                    printf("\nLista de industrias vazia!\n");
+                }
+                else
+                {
+                    relatorioIndustria(
+                        listaIndustria
+                    );
+                }
+
+                break;
+
+            case 4:
+
+                if(inicioComercio == NULL)
+                {
+                    printf("\nLista de comercio vazia!\n");
+                }
+                else
+                {
+                    relatorioComercio(
+                        inicioComercio
+                    );
+                }
+
+                break;
+
+            case 5:
+
+                if(fimComercio == NULL)
+                {
+                    printf("\nLista de comercio vazia!\n");
+                }
+                else
+                {
+                    relatorioComercioInvertido(
+                        fimComercio
+                    );
+                }
+
+                break;
+
+            case 6:
+
+                if(listaServico.Inicio == NULL)
+                {
+                    printf("\nLista de servicos vazia!\n");
+                }
+                else
+                {
+                    relatorioServico(
+                        &listaServico
+                    );
+                }
+
+                break;
+
+            case 7:
+
+                if(listaServico.Fim == NULL)
+                {
+                    printf("\nLista de servicos vazia!\n");
+                }
+                else
+                {
+                    relatorioServicoInvertido(
+                        &listaServico
+                    );
+                }
+
+                break;
+
+            case 8:
+
+                if(listaUnificada.Inicio == NULL)
+                {
+                    printf("\nLista unificada vazia!\n");
+                }
+                else
+                {
+                    relatorioUnificada(
+                        &listaUnificada
+                    );
+                }
+
+                break;
+
+            case 9:
+
+                if(listaUnificada.Fim == NULL)
+                {
+                    printf("\nLista unificada vazia!\n");
+                }
+                else
+                {
+                    relatorioUnificadaInvertida(
+                        &listaUnificada
+                    );
+                }
+
+                break;
+
+            case 10:
+
+                apagarIndustria(
+                    &listaIndustria
+                );
+
+                apagarComercio(
+                    &inicioComercio,
+                    &fimComercio
+                );
+
+                apagarServico(
+                    &listaServico
+                );
+
+                apagarUnificada(
+                    &listaUnificada
+                );
+
+                printf("\nListas apagadas com sucesso!\n");
+
+                break;
+
+            case 0:
+
+                printf("\nEncerrando programa...\n");
+
+                break;
+
+            default:
+
+                printf("\nOpcao invalida!\n");
+        }
+
+    } while(opcao != 0);
+
+    //para limar memoria
+
+    apagarIndustria(
+        &listaIndustria
+    );
+
+    apagarComercio(
+        &inicioComercio,
+        &fimComercio
+    );
+
+    apagarServico(
+        &listaServico
+    );
+
+    apagarUnificada(
+        &listaUnificada
+    );
+
+    return 0;
+}#include <stdio.h>
+#include <stdlib.h>
+#include "../includes/estruturas.h"
+
+/* Protótipos das funções já criadas */
+void inserirIndustria(TNoI **lista, TCadastro cadastro);
+void inserirComercio(TNoC **inicio, TNoC **fim, TCadastro cadastro);
+void inserirServico(TDescritorS *lista, TCadastro cadastro);
+
+void carregarIndustria(TNoI **lista)
+{
+    FILE *arq;
+    TCadastro cadastro;
+
+    arq = fopen("Industria.txt", "r");
+
+    if(arq == NULL)
+    {
+        printf("Erro ao abrir Industria.txt\n");
+        return;
+    }
+
+    while(fscanf(arq,
+                 "%14[^;];%49[^;];%29[^;];%11[^\n]\n",
+                 cadastro.CNPJ,
+                 cadastro.RazaoSocial,
+                 cadastro.Cidade,
+                 cadastro.Fone) == 4)
+    {
+        inserirIndustria(lista, cadastro);
+    }
+
+    fclose(arq);
+
+    printf("Industria carregada com sucesso!\n");
+}
+
+void carregarComercio(TNoC **inicio, TNoC **fim)
+{
+    FILE *arq;
+    TCadastro cadastro;
+
+    arq = fopen("Comercio.txt", "r");
+
+    if(arq == NULL)
+    {
+        printf("Erro ao abrir Comercio.txt\n");
+        return;
+    }
+
+    while(fscanf(arq,
+                 "%14[^;];%49[^;];%29[^;];%11[^\n]\n",
+                 cadastro.CNPJ,
+                 cadastro.RazaoSocial,
+                 cadastro.Cidade,
+                 cadastro.Fone) == 4)
+    {
+        inserirComercio(inicio, fim, cadastro);
+    }
+
+    fclose(arq);
+
+    printf("Comercio carregado com sucesso!\n");
+}
+
+void carregarServico(TDescritorS *lista)
+{
+    FILE *arq;
+    TCadastro cadastro;
+
+    arq = fopen("Servico.txt", "r");
+
+    if(arq == NULL)
+    {
+        printf("Erro ao abrir Servico.txt\n");
+        return;
+    }
+
+    while(fscanf(arq,
+                 "%14[^;];%49[^;];%29[^;];%11[^\n]\n",
+                 cadastro.CNPJ,
+                 cadastro.RazaoSocial,
+                 cadastro.Cidade,
+                 cadastro.Fone) == 4)
+    {
+        inserirServico(lista, cadastro);
+    }
+
+    fclose(arq);
+
+    printf("Servico carregado com sucesso!\n");
+}#include <stdio.h>
+#include <stdlib.h>
+#include "../includes/estruturas.h"
+
+void inserirComercio(
+    TNoC **inicio,
+    TNoC **fim,
+    TCadastro cadastro)
+{
+    TNoC *novo;
+
+    novo = (TNoC *) malloc(sizeof(TNoC));
+
+    if(novo == NULL)
+    {
+        printf("Erro de alocacao!\n");
+        return;
+    }
+
+    novo->Dados = (TCadastro *) malloc(sizeof(TCadastro));
+
+    if(novo->Dados == NULL)
+    {
+        free(novo);
+        printf("Erro de alocacao!\n");
+        return;
+    }
+
+    *(novo->Dados) = cadastro;
+
+    novo->Prox = NULL;
+    novo->Ant = *fim;
+
+    if(*inicio == NULL)
+    {
+        *inicio = novo;
+        *fim = novo;
+    }
+    else
+    {
+        (*fim)->Prox = novo;
+        *fim = novo;
+    }
+}
+
+void relatorioComercio(TNoC *inicio)
+{
+    TNoC *aux;
+
+    aux = inicio;
+
+    printf("\n===== COMERCIO =====\n");
+
+    while(aux != NULL)
+    {
+        printf("CNPJ: %s\n", aux->Dados->CNPJ);
+        printf("Razao Social: %s\n", aux->Dados->RazaoSocial);
+        printf("Cidade: %s\n", aux->Dados->Cidade);
+        printf("Fone: %s\n\n", aux->Dados->Fone);
+
+        aux = aux->Prox;
+    }
+}
+
+void relatorioComercioInvertido(TNoC *fim)
+{
+    TNoC *aux;
+
+    aux = fim;
+
+    printf("\n===== COMERCIO INVERTIDO =====\n");
+
+    while(aux != NULL)
+    {
+        printf("CNPJ: %s\n", aux->Dados->CNPJ);
+        printf("Razao Social: %s\n", aux->Dados->RazaoSocial);
+        printf("Cidade: %s\n", aux->Dados->Cidade);
+        printf("Fone: %s\n\n", aux->Dados->Fone);
+
+        aux = aux->Ant;
+    }
+}
+
+void apagarComercio(TNoC **inicio, TNoC **fim)
+{
+    TNoC *aux;
+
+    while(*inicio != NULL)
+    {
+        aux = *inicio;
+
+        *inicio = (*inicio)->Prox;
+
+        free(aux->Dados);
+        free(aux);
+    }
+
+    *fim = NULL;
+}#include <stdio.h>
+#include <stdlib.h>
+#include "../includes/estruturas.h"
+
+void inserirIndustria(TNoI **lista, TCadastro cadastro)
+{
+    TNoI *novo;
+    TNoI *aux;
+
+    novo = (TNoI *) malloc(sizeof(TNoI));
+
+    if(novo == NULL)
+    {
+        printf("Erro de alocacao!\n");
+        return;
+    }
+
+    novo->Dados = (TCadastro *) malloc(sizeof(TCadastro));
+
+    if(novo->Dados == NULL)
+    {
+        free(novo);
+        printf("Erro de alocacao!\n");
+        return;
+    }
+
+    *(novo->Dados) = cadastro;
+
+    novo->Prox = NULL;
+
+    if(*lista == NULL)
+    {
+        *lista = novo;
+    }
+    else
+    {
+        aux = *lista;
+
+        while(aux->Prox != NULL)
+        {
+            aux = aux->Prox;
+        }
+
+        aux->Prox = novo;
+    }
+}
+
+void relatorioIndustria(TNoI *lista)
+{
+    TNoI *aux;
+
+    aux = lista;
+
+    printf("\n===== INDUSTRIAS =====\n");
+
+    while(aux != NULL)
+    {
+        printf("CNPJ: %s\n", aux->Dados->CNPJ);
+        printf("Razao Social: %s\n", aux->Dados->RazaoSocial);
+        printf("Cidade: %s\n", aux->Dados->Cidade);
+        printf("Fone: %s\n\n", aux->Dados->Fone);
+
+        aux = aux->Prox;
+    }
+}
+
+void apagarIndustria(TNoI **lista)
+{
+    TNoI *aux;
+
+    while(*lista != NULL)
+    {
+        aux = *lista;
+
+        *lista = (*lista)->Prox;
+
+        free(aux->Dados);
+        free(aux);
+    }
+}#include <stdio.h>
+#include <stdlib.h>
+#include "../includes/estruturas.h"
+
+void inserirServico(
+    TDescritorS *lista,
+    TCadastro cadastro)
+{
+    TNoS *novo;
+
+    novo = (TNoS *) malloc(sizeof(TNoS));
+
+    if(novo == NULL)
+    {
+        printf("Erro de alocacao!\n");
+        return;
+    }
+
+    novo->Dados = (TCadastro *) malloc(sizeof(TCadastro));
+
+    if(novo->Dados == NULL)
+    {
+        free(novo);
+        printf("Erro de alocacao!\n");
+        return;
+    }
+
+    *(novo->Dados) = cadastro;
+
+    novo->Prox = NULL;
+    novo->Ant = lista->Fim;
+
+    if(lista->Inicio == NULL)
+    {
+        lista->Inicio = novo;
+        lista->Fim = novo;
+    }
+    else
+    {
+        lista->Fim->Prox = novo;
+        lista->Fim = novo;
+    }
+
+    lista->Tamanho++;
+}
+
+void relatorioServico(TDescritorS *lista)
+{
+    TNoS *aux;
+
+    aux = lista->Inicio;
+
+    printf("\n===== SERVICOS =====\n");
+
+    while(aux != NULL)
+    {
+        printf("CNPJ: %s\n", aux->Dados->CNPJ);
+        printf("Razao Social: %s\n", aux->Dados->RazaoSocial);
+        printf("Cidade: %s\n", aux->Dados->Cidade);
+        printf("Fone: %s\n\n", aux->Dados->Fone);
+
+        aux = aux->Prox;
+    }
+}
+
+void relatorioServicoInvertido(TDescritorS *lista)
+{
+    TNoS *aux;
+
+    aux = lista->Fim;
+
+    printf("\n===== SERVICOS INVERTIDO =====\n");
+
+    while(aux != NULL)
+    {
+        printf("CNPJ: %s\n", aux->Dados->CNPJ);
+        printf("Razao Social: %s\n", aux->Dados->RazaoSocial);
+        printf("Cidade: %s\n", aux->Dados->Cidade);
+        printf("Fone: %s\n\n", aux->Dados->Fone);
+
+        aux = aux->Ant;
+    }
+}
+
+void apagarServico(TDescritorS *lista)
+{
+    TNoS *aux;
+
+    while(lista->Inicio != NULL)
+    {
+        aux = lista->Inicio;
+
+        lista->Inicio = lista->Inicio->Prox;
+
+        free(aux->Dados);
+        free(aux);
+    }
+
+    lista->Fim = NULL;
+    lista->Tamanho = 0;
+}#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "../includes/estruturas.h"
+
+void inserirUnificada(
+    TDescritorU *lista,
+    TCadastroU cadastro)
+{
+    TNoU *novo;
+
+    novo = (TNoU *) malloc(sizeof(TNoU));
+
+    if(novo == NULL)
+    {
+        printf("Erro de alocacao\n");
+        return;
+    }
+
+    novo->Dados = (TCadastroU *) malloc(sizeof(TCadastroU));
+
+    if(novo->Dados == NULL)
+    {
+        free(novo);
+        return;
+    }
+
+    *(novo->Dados) = cadastro;
+
+    novo->Prox = NULL;
+    novo->Ant = lista->Fim;
+
+    if(lista->Inicio == NULL)
+    {
+        lista->Inicio = novo;
+        lista->Fim = novo;
+    }
+    else
+    {
+        lista->Fim->Prox = novo;
+        lista->Fim = novo;
+    }
+
+    lista->Tamanho++;
+}
+
+//para gerar lista unificada
+
+void gerarListaUnificada(
+    TNoI *industria,
+    TNoC *comercio,
+    TDescritorS *servico,
+    TDescritorU *unificada)
+{
+    TNoI *auxI;
+    TNoC *auxC;
+    TNoS *auxS;
+
+    TCadastroU novoCadastro;
+
+    auxI = industria;
+
+    while(auxI != NULL)
+    {
+        strcpy(novoCadastro.CNPJ,
+               auxI->Dados->CNPJ);
+
+        strcpy(novoCadastro.RazaoSocial,
+               auxI->Dados->RazaoSocial);
+
+        strcpy(novoCadastro.Cidade,
+               auxI->Dados->Cidade);
+
+        strcpy(novoCadastro.Fone,
+               auxI->Dados->Fone);
+
+        novoCadastro.Tipo = 'I';
+
+        inserirUnificada(unificada, novoCadastro);
+
+        auxI = auxI->Prox;
+    }
+
+    auxC = comercio;
+
+    while(auxC != NULL)
+    {
+        strcpy(novoCadastro.CNPJ,
+               auxC->Dados->CNPJ);
+
+        strcpy(novoCadastro.RazaoSocial,
+               auxC->Dados->RazaoSocial);
+
+        strcpy(novoCadastro.Cidade,
+               auxC->Dados->Cidade);
+
+        strcpy(novoCadastro.Fone,
+               auxC->Dados->Fone);
+
+        novoCadastro.Tipo = 'C';
+
+        inserirUnificada(unificada, novoCadastro);
+
+        auxC = auxC->Prox;
+    }
+
+    auxS = servico->Inicio;
+
+    while(auxS != NULL)
+    {
+        strcpy(novoCadastro.CNPJ,
+               auxS->Dados->CNPJ);
+
+        strcpy(novoCadastro.RazaoSocial,
+               auxS->Dados->RazaoSocial);
+
+        strcpy(novoCadastro.Cidade,
+               auxS->Dados->Cidade);
+
+        strcpy(novoCadastro.Fone,
+               auxS->Dados->Fone);
+
+        novoCadastro.Tipo = 'S';
+
+        inserirUnificada(unificada, novoCadastro);
+
+        auxS = auxS->Prox;
+    }
+
+    printf("Lista unificada criada com sucesso!\n");
+}
+
+//para o  relatorio
+
+void relatorioUnificada(TDescritorU *lista)
+{
+    TNoU *aux;
+
+    aux = lista->Inicio;
+
+    printf("\n===== LISTA UNIFICADA =====\n");
+
+    while(aux != NULL)
+    {
+        printf("Tipo: %c\n", aux->Dados->Tipo);
+        printf("CNPJ: %s\n", aux->Dados->CNPJ);
+        printf("Razao Social: %s\n", aux->Dados->RazaoSocial);
+        printf("Cidade: %s\n", aux->Dados->Cidade);
+        printf("Fone: %s\n\n", aux->Dados->Fone);
+
+        aux = aux->Prox;
+    }
+}
+
+//invertido
+
+void relatorioUnificadaInvertida(TDescritorU *lista)
+{
+    TNoU *aux;
+
+    aux = lista->Fim;
+
+    printf("\n===== LISTA UNIFICADA INVERTIDA =====\n");
+
+    while(aux != NULL)
+    {
+        printf("Tipo: %c\n", aux->Dados->Tipo);
+        printf("CNPJ: %s\n", aux->Dados->CNPJ);
+        printf("Razao Social: %s\n", aux->Dados->RazaoSocial);
+        printf("Cidade: %s\n", aux->Dados->Cidade);
+        printf("Fone: %s\n\n", aux->Dados->Fone);
+
+        aux = aux->Ant;
+    }
+}
+
+//para apagar lista unificada
+
+void apagarUnificada(TDescritorU *lista)
+{
+    TNoU *aux;
+
+    while(lista->Inicio != NULL)
+    {
+        aux = lista->Inicio;
+
+        lista->Inicio = lista->Inicio->Prox;
+
+        free(aux->Dados);
+        free(aux);
+    }
+
+    lista->Fim = NULL;
+    lista->Tamanho = 0;
+}
